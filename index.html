@@ -1,0 +1,701 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مغز کوچک — یادگیری هوش مصنوعی با بازی</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧠</text></svg>">
+<meta name="description" content="آزمایشگاه کوچک و تعاملی یادگیری ماشین به زبان فارسی: نورون، گرادیان نزولی، طبقه‌بند خطی و آزمون کوتاه.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --violet:#7c5cff; --teal:#3dd6c6; --pink:#ff8fc7;
+    --ok:#5ef2c9; --bad:#ff7a9c;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; font-family:"Vazirmatn",Tahoma,sans-serif; color:#e9edff;
+    background:#080b17; line-height:1.9; font-size:16px;
+  }
+  body::before{
+    content:""; position:fixed; inset:0; z-index:-1;
+    background:
+      radial-gradient(600px 400px at 85% -5%, rgba(124,92,255,.35), transparent 60%),
+      radial-gradient(500px 400px at 0% 15%, rgba(61,214,198,.22), transparent 60%),
+      radial-gradient(700px 500px at 50% 110%, rgba(255,92,168,.15), transparent 60%);
+  }
+  .wrap{max-width:900px; margin:0 auto; padding:28px 18px 80px}
+
+  /* ---------- سربرگ ---------- */
+  .hero{text-align:center; padding:34px 0 10px}
+  .badge{
+    display:inline-block; font-size:13px; padding:4px 12px; border-radius:999px;
+    background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.12);
+  }
+  h1{
+    font-size:clamp(28px,5vw,44px); margin:14px 0 6px; font-weight:800;
+    background:linear-gradient(90deg,#a99bff,#3dd6c6 60%,#ff8fc7);
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+  }
+  .lead{opacity:.82; margin:0 auto; max-width:620px}
+  nav{display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin:22px 0 30px}
+  nav a{
+    color:#dfe5ff; text-decoration:none; padding:7px 14px; border-radius:999px;
+    background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.1);
+    font-size:14px; transition:.2s;
+  }
+  nav a:hover{background:rgba(124,92,255,.35); transform:translateY(-1px)}
+
+  /* ---------- کارت‌ها ---------- */
+  .card{
+    background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.03));
+    border:1px solid rgba(255,255,255,.1); border-radius:22px;
+    padding:24px 22px; margin:0 0 22px;
+    box-shadow:0 20px 50px -30px rgba(0,0,0,.9);
+    position:relative; scroll-margin-top:16px;
+  }
+  .card h2{font-size:22px; margin:0 0 4px; padding-left:42px}
+  .card .num{
+    position:absolute; left:22px; top:26px; font-size:13px; font-weight:800;
+    color:var(--teal); background:rgba(61,214,198,.12);
+    border:1px solid rgba(61,214,198,.3); border-radius:10px;
+    width:28px; height:28px; display:grid; place-items:center;
+  }
+  .desc{opacity:.8; font-size:14.5px; margin:0 0 16px}
+
+  /* ---------- کنترل‌ها ---------- */
+  .duo{display:grid; grid-template-columns:1fr 1fr; gap:20px}
+  @media(max-width:700px){ .duo{grid-template-columns:1fr} }
+  .ctl{display:flex; align-items:center; gap:12px; margin:8px 0; font-size:14px}
+  .ctl .name{flex:0 0 128px; opacity:.85}
+  .ctl input[type=range]{flex:1; min-width:0; accent-color:var(--teal)}
+  .ctl .val{
+    flex:0 0 44px; text-align:left; color:#9bf0e4;
+    font-variant-numeric:tabular-nums;
+  }
+  .row{display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-top:14px}
+  button{
+    font-family:inherit; font-size:15px; cursor:pointer; border:none;
+    border-radius:12px; padding:10px 18px; font-weight:700; color:#0b1020;
+    background:linear-gradient(90deg,var(--teal),#9bf0e4); transition:.15s;
+  }
+  button:hover{filter:brightness(1.1); transform:translateY(-1px)}
+  button.alt{background:linear-gradient(90deg,var(--violet),#a99bff); color:#fff}
+  button.ghost{background:rgba(255,255,255,.08); color:#e9edff; border:1px solid rgba(255,255,255,.14)}
+  button:disabled{opacity:.5; cursor:default; transform:none; filter:none}
+
+  canvas{
+    width:100%; display:block; border-radius:14px;
+    background:rgba(4,8,20,.55); border:1px solid rgba(255,255,255,.07);
+  }
+  .outrow{margin-top:12px; font-size:14px; opacity:.9}
+  .outrow b{
+    color:var(--pink); font-size:24px; margin-right:6px;
+    font-variant-numeric:tabular-nums;
+  }
+  .meter{
+    height:12px; border-radius:99px; background:rgba(255,255,255,.08);
+    overflow:hidden; margin-top:6px;
+  }
+  .meter i{
+    display:block; height:100%; width:0;
+    background:linear-gradient(90deg,var(--violet),var(--teal));
+    transition:width .15s;
+  }
+  .verdict{margin-top:6px; font-size:14px; opacity:.85}
+  .stats{
+    display:grid; grid-template-columns:repeat(auto-fit,minmax(120px,1fr));
+    gap:10px; margin-top:14px;
+  }
+  .stat{
+    background:rgba(255,255,255,.05); border-radius:12px;
+    padding:8px 12px; text-align:center;
+  }
+  .stat b{
+    display:block; font-size:20px; color:var(--teal);
+    font-variant-numeric:tabular-nums;
+  }
+  .stat span{font-size:12px; opacity:.7}
+  .legend{font-size:13px; opacity:.75; margin-top:10px}
+  .dot{
+    display:inline-block; width:10px; height:10px; border-radius:50%;
+    margin-left:4px; vertical-align:middle;
+  }
+  .msg{font-size:14px; margin-top:10px; min-height:1.4em}
+  .msg.ok{color:var(--ok)} .msg.bad{color:var(--bad)}
+
+  /* ---------- آزمون ---------- */
+  .quiz q{display:block; font-weight:600; margin:18px 0 6px}
+  .opt{
+    display:flex; align-items:center; gap:10px; padding:9px 14px;
+    border-radius:12px; border:1px solid rgba(255,255,255,.1);
+    background:rgba(255,255,255,.04); margin:7px 0; cursor:pointer;
+    transition:.15s; font-size:15px;
+  }
+  .opt:hover{background:rgba(255,255,255,.08)}
+  .opt input{accent-color:var(--teal); margin:0}
+  .opt.correct{border-color:var(--ok); background:rgba(94,242,201,.12)}
+  .opt.wrong{border-color:var(--bad); background:rgba(255,122,156,.12)}
+  #quizResult{font-weight:700; margin-top:14px}
+
+  footer{text-align:center; opacity:.55; font-size:13px; margin-top:30px}
+  footer a{color:#a99bff}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <span class="badge">آزمایشگاه کوچک یادگیری ماشین 🧪</span>
+    <h1>مغز کوچک</h1>
+    <p class="lead">
+      هوش مصنوعی چطور یاد می‌گیرد؟ اینجا با چهار بازی کوچک، بدون هیچ نصب و برنامه‌نویسی،
+      خودت یادگیری ماشین را لمس می‌کنی.
+    </p>
+    <nav>
+      <a href="#neuron">۱. نورون</a>
+      <a href="#gradient">۲. گرادیان نزولی</a>
+      <a href="#perceptron">۳. طبقه‌بند خطی</a>
+      <a href="#quiz">۴. آزمون کوتاه</a>
+    </nav>
+  </header>
+
+  <!-- ۱) نورون -->
+  <section class="card" id="neuron">
+    <span class="num">۱</span>
+    <h2>نورون: یک ماشین تصمیم‌گیر کوچک</h2>
+    <p class="desc">
+      نورون ورودی‌ها را در وزن‌ها ضرب می‌کند، با هم جمع می‌زند و یک عدد بین ۰ و ۱ می‌سازد.
+      اسلایدرها را جابه‌جا کن و ببین خروجی چطور عوض می‌شود.
+    </p>
+    <div class="duo">
+      <div>
+        <div class="ctl"><span class="name">ورودی اول (x₁)</span><input id="s_x1" type="range" min="0" max="1" step="0.05" value="0.5"><span class="val" id="v_x1">0.5</span></div>
+        <div class="ctl"><span class="name">ورودی دوم (x₂)</span><input id="s_x2" type="range" min="0" max="1" step="0.05" value="1"><span class="val" id="v_x2">1.0</span></div>
+        <div class="ctl"><span class="name">وزن اول (w₁)</span><input id="s_w1" type="range" min="-2" max="2" step="0.1" value="1"><span class="val" id="v_w1">1.0</span></div>
+        <div class="ctl"><span class="name">وزن دوم (w₂)</span><input id="s_w2" type="range" min="-2" max="2" step="0.1" value="0.8"><span class="val" id="v_w2">0.8</span></div>
+        <div class="ctl"><span class="name">بایاس (b)</span><input id="s_b" type="range" min="-2" max="2" step="0.1" value="-0.6"><span class="val" id="v_b">-0.6</span></div>
+      </div>
+      <div>
+        <canvas id="nCanvas" style="height:190px"></canvas>
+        <div class="outrow">خروجی نورون: <b id="nOut">0.000</b></div>
+        <div class="meter"><i id="nMeter"></i></div>
+        <div class="verdict" id="nVerdict"></div>
+      </div>
+    </div>
+    <p class="legend">نکته: اگر وزن‌ها را منفی کنی، ورودی‌ها برعکس عمل می‌کنند. بایاس یعنی «چقدر راحت فعال می‌شود».</p>
+  </section>
+
+  <!-- ۲) گرادیان نزولی -->
+  <section class="card" id="gradient">
+    <span class="num">۲</span>
+    <h2>گرادیان نزولی: توپ به دنبال کمترین خطا</h2>
+    <p class="desc">
+      یادگیری یعنی کم کردن خطا. توپ روی تپه خطاست و هر قدم کوچک می‌رود پایین‌تر.
+      نرخ یادگیری تعیین می‌کند هر قدم چقدر بزرگ باشد. امتحان کن!
+    </p>
+    <div class="ctl"><span class="name">نرخ یادگیری</span><input id="gLr" type="range" min="0.05" max="2.2" step="0.05" value="0.2"><span class="val" id="v_gLr">0.20</span></div>
+    <canvas id="gCanvas" style="height:230px"></canvas>
+    <div class="stats">
+      <div class="stat"><b id="gW">—</b><span>وزن فعلی</span></div>
+      <div class="stat"><b id="gLoss">—</b><span>خطا</span></div>
+      <div class="stat"><b id="gSteps">۰</b><span>قدم‌ها</span></div>
+    </div>
+    <div class="row">
+      <button id="gStep" class="alt">یک قدم یادگیری</button>
+      <button id="gAuto">آموزش خودکار ▶</button>
+      <button id="gReset" class="ghost">شروع دوباره</button>
+    </div>
+    <div class="msg" id="gMsg"></div>
+    <p class="legend">خط‌چین عمودی، دامنه دره‌ی خطای کمینه است. 🎯</p>
+  </section>
+
+  <!-- ۳) طبقه‌بند خطی -->
+  <section class="card" id="perceptron">
+    <span class="num">۳</span>
+    <h2>طبقه‌بند خطی: کشف خطِ جداکننده</h2>
+    <p class="desc">
+      دو دسته نقطه داریم. این «مغز» باید خودش خطی بکشد که دو رنگ را جدا کند.
+      با هر دور آموزش، خط کمی بهتر می‌شود و درصد دقت بالا می‌رود.
+    </p>
+    <canvas id="pCanvas" style="height:270px"></canvas>
+    <div class="stats">
+      <div class="stat"><b id="pAcc">—</b><span>دقت</span></div>
+      <div class="stat"><b id="pEpoch">۰</b><span>دور آموزش</span></div>
+    </div>
+    <div class="row">
+      <button id="pTrain" class="alt">آموزش یک دور</button>
+      <button id="pAuto">آموزش خودکار ▶</button>
+      <button id="pReset" class="ghost">نقطه‌ها و وزن‌های جدید</button>
+    </div>
+    <div class="msg" id="pMsg"></div>
+    <p class="legend">
+      <span class="dot" style="background:#3dd6c6"></span> دسته اول
+      &nbsp;&nbsp;
+      <span class="dot" style="background:#ff8fc7"></span> دسته دوم
+      &nbsp;&nbsp; نقطه‌های اشتباه حلقه‌ی سفید دارند. خط سفید، تصمیم فعلی مغز است.
+    </p>
+  </section>
+
+  <!-- ۴) آزمون -->
+  <section class="card" id="quiz">
+    <span class="num">۴</span>
+    <h2>آزمون کوتاه: چقدر یاد گرفتی؟</h2>
+    <p class="desc">سه سؤال ساده. گزینه‌ها را انتخاب کن و دکمه‌ی بررسی را بزن.</p>
+    <div id="quizCard"></div>
+    <div class="row">
+      <button id="quizBtn">بررسی پاسخ‌ها</button>
+    </div>
+    <div id="quizResult"></div>
+  </section>
+
+  <footer>
+    ساخته‌شده با ❤️ برای یادگیری · کد آزاد (MIT) · <a href="https://github.com" target="_blank" rel="noopener">روی گیت‌هاب بالا ببرش</a>
+  </footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  const $ = (s, r = document) => r.querySelector(s);
+  const fa = n => String(n).replace(/\d/g, d => "۰۱۲۳۴۵۶۷۸۹"[d]);
+
+  function fitCanvas(cv){
+    const dpr = window.devicePixelRatio || 1;
+    const r = cv.getBoundingClientRect();
+    cv.width = Math.max(1, Math.round(r.width * dpr));
+    cv.height = Math.max(1, Math.round(r.height * dpr));
+    const ctx = cv.getContext("2d");
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return { ctx, w: r.width, h: r.height };
+  }
+
+  /* ---------- ۱) نورون ---------- */
+  (function neuron(){
+    const ids = ["x1", "x2", "w1", "w2", "b"];
+    const cv = $("#nCanvas");
+    const out = $("#nOut"), meter = $("#nMeter"), verdict = $("#nVerdict");
+    let ctx, W = 0, H = 0;
+    const sig = z => 1 / (1 + Math.exp(-z));
+
+    function values(){
+      const v = {};
+      ids.forEach(id => v[id] = parseFloat($("#s_" + id).value));
+      return v;
+    }
+
+    function draw(){
+      if (!W) return;
+      const v = values();
+      const z = v.w1 * v.x1 + v.w2 * v.x2 + v.b;
+      const a = sig(z);
+
+      out.textContent = a.toFixed(3);
+      meter.style.width = (a * 100).toFixed(0) + "%";
+      verdict.textContent = a >= 0.5 ? "نورون فعال است ✅" : "نورون خاموش است 😴";
+
+      ctx.clearRect(0, 0, W, H);
+      const pad = 14;
+      const X = zz => pad + (zz + 4) / 8 * (W - 2 * pad);
+      const Y = aa => H - pad - aa * (H - 2 * pad);
+
+      // خط وسط (آستانه ۰٫۵)
+      ctx.beginPath();
+      ctx.moveTo(pad, Y(0.5)); ctx.lineTo(W - pad, Y(0.5));
+      ctx.setLineDash([4, 5]);
+      ctx.strokeStyle = "rgba(255,255,255,.18)";
+      ctx.lineWidth = 1;
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // منحنی سیگموید
+      ctx.beginPath();
+      for (let i = 0; i <= 200; i++){
+        const zz = -4 + 8 * i / 200;
+        const px = X(zz), py = Y(sig(zz));
+        i ? ctx.lineTo(px, py) : ctx.moveTo(px, py);
+      }
+      ctx.strokeStyle = "#3dd6c6";
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+
+      // نقطه‌ی خروجی فعلی
+      const cz = Math.max(-4, Math.min(4, z));
+      const bx = X(cz), by = Y(sig(cz));
+      ctx.beginPath();
+      ctx.arc(bx, by, 7, 0, Math.PI * 2);
+      ctx.fillStyle = "#ff8fc7";
+      ctx.fill();
+      ctx.strokeStyle = "rgba(255,255,255,.6)";
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+    }
+
+    function fit(){
+      const f = fitCanvas(cv);
+      ctx = f.ctx; W = f.w; H = f.h;
+      draw();
+    }
+
+    ids.forEach(id => {
+      const s = $("#s_" + id), lab = $("#v_" + id);
+      const upd = () => { lab.textContent = parseFloat(s.value).toFixed(1); draw(); };
+      s.addEventListener("input", upd);
+      upd();
+    });
+
+    window.addEventListener("resize", fit);
+    fit();
+  })();
+
+  /* ---------- ۲) گرادیان نزولی ---------- */
+  (function gradient(){
+    const cv = $("#gCanvas");
+    const wEl = $("#gW"), lossEl = $("#gLoss"), stepEl = $("#gSteps"), msg = $("#gMsg");
+    const lrInput = $("#gLr"), lrLab = $("#v_gLr");
+    const btnStep = $("#gStep"), btnAuto = $("#gAuto"), btnReset = $("#gReset");
+    const wMin = -1, wMax = 9, lMax = 8;
+
+    const loss = x => 0.25 * (x - 4) * (x - 4) + 0.5;
+    const dloss = x => 0.5 * (x - 4);
+    const lr = () => parseFloat(lrInput.value);
+
+    let ctx, W = 0, H = 0;
+    let w = -1.2, steps = 0, timer = null;
+
+    function draw(){
+      if (!W) return;
+      ctx.clearRect(0, 0, W, H);
+      const pad = 16;
+      const X = x => pad + (x - wMin) / (wMax - wMin) * (W - 2 * pad);
+      const Y = y => H - pad - Math.min(y, lMax) / lMax * (H - 2 * pad);
+
+      // خط بهترین وزن
+      ctx.beginPath();
+      ctx.moveTo(X(4), pad); ctx.lineTo(X(4), H - pad);
+      ctx.setLineDash([3, 6]);
+      ctx.strokeStyle = "rgba(255,255,255,.15)";
+      ctx.lineWidth = 1;
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // مساحت زیر منحنی
+      ctx.beginPath();
+      ctx.moveTo(X(wMin), H - pad);
+      for (let i = 0; i <= 200; i++){
+        const x = wMin + (wMax - wMin) * i / 200;
+        ctx.lineTo(X(x), Y(loss(x)));
+      }
+      ctx.lineTo(X(wMax), H - pad);
+      ctx.closePath();
+      ctx.fillStyle = "rgba(124,92,255,.14)";
+      ctx.fill();
+
+      // منحنی خطا
+      ctx.beginPath();
+      for (let i = 0; i <= 200; i++){
+        const x = wMin + (wMax - wMin) * i / 200;
+        const px = X(x), py = Y(loss(x));
+        i ? ctx.lineTo(px, py) : ctx.moveTo(px, py);
+      }
+      ctx.strokeStyle = "#7c5cff";
+      ctx.lineWidth = 3;
+      ctx.stroke();
+
+      // توپ
+      const cw = Math.max(wMin, Math.min(wMax, w));
+      const bx = X(cw), by = Y(loss(cw));
+      ctx.beginPath();
+      ctx.moveTo(bx, by); ctx.lineTo(bx, H - pad);
+      ctx.setLineDash([3, 5]);
+      ctx.strokeStyle = "rgba(61,214,198,.35)";
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      ctx.beginPath();
+      ctx.arc(bx, by, 9, 0, Math.PI * 2);
+      ctx.fillStyle = "#3dd6c6";
+      ctx.fill();
+      ctx.strokeStyle = "rgba(255,255,255,.6)";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    }
+
+    function update(){
+      const diverged = Math.abs(w) > 100;
+      wEl.textContent = diverged ? "—" : w.toFixed(2);
+      lossEl.textContent = diverged ? "—" : loss(w).toFixed(2);
+      stepEl.textContent = fa(steps);
+      lrLab.textContent = lr().toFixed(2);
+    }
+
+    function pause(){
+      if (timer){ clearInterval(timer); timer = null; }
+      btnAuto.textContent = "آموزش خودکار ▶";
+    }
+
+    function setMsg(text, cls){
+      msg.textContent = text;
+      msg.className = "msg" + (cls ? " " + cls : "");
+    }
+
+    function step(){
+      w = w - lr() * dloss(w);
+      steps++;
+      if (Math.abs(w) > 40){
+        pause();
+        setMsg("واای! نرخ یادگیری خیلی بزرگ است. آموزش بی‌ثبات شد و توپ پرت شد.", "bad");
+      } else if (loss(w) < 0.52){
+        pause();
+        setMsg("🎯 به کمترین خطا رسید! وزن به ۴ نزدیک شد.", "ok");
+      } else if (msg.className.indexOf("bad") !== -1){
+        setMsg("", "");
+      }
+      update();
+      draw();
+    }
+
+    btnStep.addEventListener("click", () => { pause(); step(); });
+
+    btnAuto.addEventListener("click", () => {
+      if (timer){ pause(); return; }
+      if (Math.abs(w) > 40 || loss(w) < 0.52){ reset(); }
+      timer = setInterval(step, 300);
+      btnAuto.textContent = "توقف ⏸";
+    });
+
+    function reset(){
+      pause();
+      w = -1.2; steps = 0;
+      setMsg("", "");
+      update(); draw();
+    }
+    btnReset.addEventListener("click", reset);
+
+    lrInput.addEventListener("input", update);
+
+    function fit(){
+      const f = fitCanvas(cv);
+      ctx = f.ctx; W = f.w; H = f.h;
+      update(); draw();
+    }
+    window.addEventListener("resize", fit);
+    fit();
+  })();
+
+  /* ---------- ۳) طبقه‌بند خطی ---------- */
+  (function perceptron(){
+    const cv = $("#pCanvas");
+    const accEl = $("#pAcc"), epEl = $("#pEpoch"), msg = $("#pMsg");
+    const btnTrain = $("#pTrain"), btnAuto = $("#pAuto"), btnReset = $("#pReset");
+    const lr = 0.15;
+
+    let ctx, W = 0, H = 0;
+    let pts = [], w1 = 0, w2 = 0, b = 0, epoch = 0, timer = null;
+
+    const rnd = (a, c) => a + Math.random() * (c - a);
+    const predict = p => (w1 * p.x + w2 * p.y + b) >= 0 ? 1 : 0;
+
+    function makePoints(){
+      pts = [];
+      for (let i = 0; i < 60; i++){
+        // نقطه‌ها را کمی از مرز جدا نگه می‌داریم تا دو دسته کامل قابل جدا شدن باشند
+        let x, y, tries = 0;
+        do {
+          x = Math.random(); y = Math.random(); tries++;
+        } while (Math.abs(x + y - 1) < 0.1 && tries < 60);
+        const label = (x + y > 1) ? 1 : 0;
+        pts.push({ x, y, label });
+      }
+    }
+
+    function accuracy(){
+      let ok = 0;
+      for (const p of pts) if (predict(p) === p.label) ok++;
+      return ok / pts.length;
+    }
+
+    function draw(){
+      if (!W) return;
+      ctx.clearRect(0, 0, W, H);
+      const pad = 12;
+      const sx = x => pad + x * (W - 2 * pad);
+      const sy = y => H - pad - y * (H - 2 * pad);
+
+      // خط تصمیم: w1*x + w2*y + b = 0
+      ctx.beginPath();
+      let started = false;
+      if (Math.abs(w2) >= Math.abs(w1)){
+        for (let i = 0; i <= 120; i++){
+          const x = i / 120, y = -(w1 * x + b) / w2;
+          if (y < 0 || y > 1){ started = false; continue; }
+          const px = sx(x), py = sy(y);
+          started ? ctx.lineTo(px, py) : (ctx.moveTo(px, py), started = true);
+        }
+      } else if (Math.abs(w1) > 1e-6){
+        for (let i = 0; i <= 120; i++){
+          const y = i / 120, x = -(w2 * y + b) / w1;
+          if (x < 0 || x > 1){ started = false; continue; }
+          const px = sx(x), py = sy(y);
+          started ? ctx.lineTo(px, py) : (ctx.moveTo(px, py), started = true);
+        }
+      }
+      ctx.strokeStyle = "rgba(255,255,255,.75)";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      // نقطه‌ها
+      for (const p of pts){
+        const wrong = predict(p) !== p.label;
+        ctx.beginPath();
+        ctx.arc(sx(p.x), sy(p.y), 5.5, 0, Math.PI * 2);
+        ctx.fillStyle = p.label === 1 ? "#3dd6c6" : "#ff8fc7";
+        ctx.fill();
+        if (wrong){
+          ctx.strokeStyle = "rgba(255,255,255,.9)";
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+        }
+      }
+    }
+
+    function update(){
+      accEl.textContent = fa(Math.round(accuracy() * 100)) + "٪";
+      epEl.textContent = fa(epoch);
+    }
+
+    function pause(){
+      if (timer){ clearInterval(timer); timer = null; }
+      btnAuto.textContent = "آموزش خودکار ▶";
+    }
+
+    function trainEpoch(){
+      for (const p of pts){
+        const err = p.label - predict(p);
+        if (err !== 0){
+          w1 += lr * err * p.x;
+          w2 += lr * err * p.y;
+          b  += lr * err;
+        }
+      }
+      epoch++;
+      update();
+      draw();
+      if (accuracy() === 1){
+        pause();
+        msg.textContent = "🎉 خط درست را پیدا کرد! همه‌ی نقطه‌ها را درست دسته‌بندی کرد.";
+        msg.className = "msg ok";
+      }
+    }
+
+    btnTrain.addEventListener("click", () => { pause(); trainEpoch(); });
+
+    btnAuto.addEventListener("click", () => {
+      if (timer){ pause(); return; }
+      if (accuracy() === 1) reset();
+      timer = setInterval(trainEpoch, 160);
+      btnAuto.textContent = "توقف ⏸";
+    });
+
+    function reset(){
+      pause();
+      makePoints();
+      // یک خط تصادفی برای شروع
+      w1 = rnd(-1, 1); w2 = rnd(-1, 1); b = rnd(-1, 1);
+      epoch = 0;
+      msg.textContent = "";
+      msg.className = "msg";
+      update();
+      draw();
+    }
+    btnReset.addEventListener("click", reset);
+
+    function fit(){
+      const f = fitCanvas(cv);
+      ctx = f.ctx; W = f.w; H = f.h;
+      draw();
+      update();
+    }
+    window.addEventListener("resize", fit);
+
+    makePoints();
+    w1 = rnd(-1, 1); w2 = rnd(-1, 1); b = rnd(-1, 1);
+    fit();
+  })();
+
+  /* ---------- ۴) آزمون کوتاه ---------- */
+  (function quiz(){
+    const questions = [
+      {
+        q: "وزن (w) در یک نورون چه کاری انجام می‌دهد؟",
+        opts: [
+          "قدرت اثر هر ورودی را تعیین می‌کند",
+          "فقط سرعت اجرای برنامه را عوض می‌کند",
+          "رنگ خروجی نورون را تغییر می‌دهد"
+        ],
+        a: 0
+      },
+      {
+        q: "یادگیری در شبکه عصبی یعنی چه؟",
+        opts: [
+          "اضافه کردن کد بیشتر به برنامه",
+          "کم کردن خطا با تغییر دادن وزن‌ها",
+          "ذخیره کردن جواب‌های درست در حافظه"
+        ],
+        a: 1
+      },
+      {
+        q: "اگر «نرخ یادگیری» خیلی بزرگ باشد چه اتفاقی می‌افتد؟",
+        opts: [
+          "هیچ فرقی نمی‌کند، فقط سریع‌تر می‌شود",
+          "آموزش همیشه دقیق‌تر می‌شود",
+          "آموزش بی‌ثبات می‌شود و از جواب دور می‌پرد"
+        ],
+        a: 2
+      }
+    ];
+
+    const box = $("#quizCard"), btn = $("#quizBtn"), result = $("#quizResult");
+
+    box.innerHTML = questions.map((item, qi) => `
+      <div class="q" data-q="${qi}">
+        <q>${qi + 1}. ${item.q}</q>
+        ${item.opts.map((op, oi) => `
+          <label class="opt">
+            <input type="radio" name="q${qi}" value="${oi}">
+            <span>${op}</span>
+          </label>
+        `).join("")}
+      </div>
+    `).join("");
+
+    btn.addEventListener("click", () => {
+      let score = 0;
+      questions.forEach((item, qi) => {
+        const wrap = box.querySelector(`[data-q="${qi}"]`);
+        const labels = wrap.querySelectorAll(".opt");
+        labels.forEach(l => l.classList.remove("correct", "wrong"));
+        const picked = wrap.querySelector('input:checked');
+        labels[item.a].classList.add("correct");
+        if (picked){
+          if (parseInt(picked.value, 10) === item.a){
+            score++;
+          } else {
+            picked.closest(".opt").classList.add("wrong");
+          }
+        }
+      });
+      result.textContent = score === questions.length
+        ? `🏆 عالی! ${fa(score)} از ${fa(questions.length)} درست بود.`
+        : `امتیاز تو: ${fa(score)} از ${fa(questions.length)}. دوباره امتحان کن!`;
+      result.style.color = score === questions.length ? "var(--ok)" : "var(--pink)";
+    });
+  })();
+})();
+</script>
+</body>
+</html>
